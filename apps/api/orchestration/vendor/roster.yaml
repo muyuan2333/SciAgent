@@ -1,0 +1,220 @@
+# ============================================================
+# SciLoop 运行时角色能力声明（roster.yaml）
+# ============================================================
+# 这是「发现」机制的声明层：新角色上线只需改此文件，分发器代码零改动。
+# 每个 worker 注册：id、capabilities[]、可写产物域、cost、latency、
+# max_concurrency、permissions[]
+#
+# 修改此文件后调用 registry.load_roster() 即可生效。
+# ============================================================
+
+workers:
+  # ─── A1 · Agent 架构师 ─────────────────────────
+  - worker_id: agent-architect
+    role: A1
+    display_name: "Agent 架构师"
+    capabilities:
+      - name: design_topology
+        description: "设计/修改 LangGraph 状态机拓扑与条件边"
+        task_kinds: [plan]
+      - name: design_state
+        description: "设计 SciState 状态契约与 reducer"
+        task_kinds: [plan]
+    writable_domains: ["agent/graph.py", "agent/state.py", "agent/routing.py", "docs/adr/"]
+    cost_per_call: 2.0
+    latency_p50_ms: 3000
+    max_concurrency: 1
+    permissions: ["write:agent_core", "read:all"]
+    model_tier: slow
+    active: true
+
+  # ─── A2 · AI 工程师（节点/Prompt/工具） ─────────
+  - worker_id: ai-engineer-node
+    role: A2
+    display_name: "AI 工程师 · 节点"
+    capabilities:
+      - name: implement_node
+        description: "实现 LangGraph 节点函数体"
+        task_kinds: [write, compute]
+      - name: write_prompt
+        description: "编写/优化节点提示词"
+        task_kinds: [write]
+      - name: extract_claims
+        description: "从文本提取 claim 并绑定证据"
+        task_kinds: [read, verify]
+      - name: check_claims
+        description: "entailment 四分类校验 claim-evidence 对"
+        task_kinds: [verify]
+      - name: translate
+        description: "分层翻译（L1 自动 / L2 按需）"
+        task_kinds: [read]
+      - name: analyze_image
+        description: "图表/谱图/显微图分析"
+        task_kinds: [read]
+      - name: draft_section
+        description: "撰写论文章节（结构化 Block 输出）"
+        task_kinds: [write]
+    writable_domains: ["agent/nodes/", "agent/prompts/", "agent/tools/", "mcp/science_server/"]
+    cost_per_call: 1.5
+    latency_p50_ms: 2000
+    max_concurrency: 3
+    permissions: ["write:agent_nodes", "write:agent_tools", "read:all"]
+    model_tier: fast
+    active: true
+
+  - worker_id: ai-engineer-tool
+    role: A2
+    display_name: "AI 工程师 · 工具"
+    capabilities:
+      - name: implement_tool
+        description: "实现工具 schema 与函数体"
+        task_kinds: [write, compute]
+      - name: cite_resolve
+        description: "模糊线索 → 连接器检索 → 入库"
+        task_kinds: [search, cite]
+      - name: cite_repair
+        description: "写错自动纠正、重复合并、DOI 校验"
+        task_kinds: [cite, verify]
+    writable_domains: ["agent/tools/", "cite/resolver.py", "cite/repair.py"]
+    cost_per_call: 1.5
+    latency_p50_ms: 2000
+    max_concurrency: 2
+    permissions: ["write:agent_tools", "write:cite", "read:all"]
+    model_tier: fast
+    active: true
+
+  # ─── A3 · 平台后端 ─────────────────────────────
+  - worker_id: platform-backend
+    role: A3
+    display_name: "平台后端"
+    capabilities:
+      - name: implement_api
+        description: "实现 HTTP/SSE API 端点"
+        task_kinds: [write]
+      - name: implement_service
+        description: "实现后端服务（KB/引用/导出/作业队列/插件）"
+        task_kinds: [write, compute]
+      - name: manage_jobs
+        description: "作业队列管理（长任务异步可取消）"
+        task_kinds: [compute]
+    writable_domains: ["apps/api/", "infra/db/migrations/", "plugins/"]
+    cost_per_call: 1.0
+    latency_p50_ms: 1500
+    max_concurrency: 2
+    permissions: ["write:api", "write:db", "read:all"]
+    model_tier: fast
+    active: true
+
+  # ─── A4 · DevOps ──────────────────────────────
+  - worker_id: devops-sandbox
+    role: A4
+    display_name: "DevOps / Sandbox"
+    capabilities:
+      - name: manage_infra
+        description: "基础设施管理（Docker、CI/CD、沙箱）"
+        task_kinds: [extend]
+      - name: manage_env
+        description: "环境配置（渲染/仿真/ASR 镜像）"
+        task_kinds: [extend, compute]
+    writable_domains: ["infra/", ".github/workflows/", "Makefile"]
+    cost_per_call: 0.5
+    latency_p50_ms: 5000
+    max_concurrency: 1
+    permissions: ["write:infra", "read:all"]
+    model_tier: mock
+    active: true
+
+  # ─── A5 · 前端 ────────────────────────────────
+  - worker_id: frontend
+    role: A5
+    display_name: "前端"
+    capabilities:
+      - name: implement_ui
+        description: "实现 React 前端界面"
+        task_kinds: [write]
+      - name: design_interaction
+        description: "交互设计与组件开发"
+        task_kinds: [write, plan]
+    writable_domains: ["apps/web/"]
+    cost_per_call: 1.0
+    latency_p50_ms: 2000
+    max_concurrency: 2
+    permissions: ["write:web", "read:all"]
+    model_tier: fast
+    active: true
+
+  # ─── A6 · Eval 工程师 ─────────────────────────
+  - worker_id: eval-engineer
+    role: A6
+    display_name: "Eval 工程师"
+    capabilities:
+      - name: design_eval
+        description: "设计评测用例与指标口径"
+        task_kinds: [verify, plan]
+      - name: run_eval
+        description: "执行评测、输出报告与门禁"
+        task_kinds: [verify, compute]
+    writable_domains: ["eval/", "docs/metrics.md"]
+    cost_per_call: 0.8
+    latency_p50_ms: 3000
+    max_concurrency: 1
+    permissions: ["write:eval", "read:all"]
+    model_tier: fast
+    active: true
+
+  # ─── A7 · 数据/上下文 ─────────────────────────
+  - worker_id: data-context
+    role: A7
+    display_name: "数据/上下文工程师"
+    capabilities:
+      - name: implement_connector
+        description: "实现文献源连接器"
+        task_kinds: [search, write]
+      - name: build_index
+        description: "构建混合索引、DOI 归一、版本合并"
+        task_kinds: [search, compute]
+      - name: manage_kb
+        description: "知识库 schema 管理、术语表、单位表"
+        task_kinds: [memory]
+      - name: search_literature
+        description: "执行文献检索（多源去重）"
+        task_kinds: [search]
+    writable_domains: ["data/", "connectors/", "kb/schema/", "kb/index/", "cite/csl/"]
+    cost_per_call: 1.2
+    latency_p50_ms: 2500
+    max_concurrency: 2
+    permissions: ["write:data", "write:connectors", "read:all"]
+    model_tier: fast
+    active: true
+
+  # ─── A8 · 产品 ────────────────────────────────
+  - worker_id: product
+    role: A8
+    display_name: "产品/验收"
+    capabilities:
+      - name: review_product
+        description: "产品验收、需求裁决、合规审查"
+        task_kinds: [review, plan]
+    writable_domains: ["docs/prd.md", "docs/acceptance.md"]
+    cost_per_call: 1.0
+    latency_p50_ms: 2000
+    max_concurrency: 1
+    permissions: ["write:docs_product", "read:all"]
+    model_tier: fast
+    active: true
+
+  # ─── R9 · 仲裁者（冲突仲裁专用） ───────────────
+  - worker_id: arbiter
+    role: R9
+    display_name: "冲突仲裁者"
+    capabilities:
+      - name: arbitrate_conflict
+        description: "引入第三方证据裁决不一致结论"
+        task_kinds: [arbitrate, verify]
+    writable_domains: ["docs/arbiter/"]
+    cost_per_call: 2.5
+    latency_p50_ms: 5000
+    max_concurrency: 1
+    permissions: ["read:all", "write:arbiter_docs"]
+    model_tier: slow
+    active: true

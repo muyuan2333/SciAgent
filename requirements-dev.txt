@@ -1,0 +1,18 @@
+# 开发 / 测试 / 打包依赖（在 requirements.txt 之外额外需要）
+#
+# 测试：python -m pytest apps/api/tests -q
+# 打包：python packaging/build_exe.py  →  python packaging/build_installer.py（需另外安装 Inno Setup 6）
+
+pytest==9.2.0
+httpx==0.28.1
+
+# 文档转 PDF（packaging/build_pdf.py）：markdown 解析；PDF 校验用运行时的 pypdf
+markdown==3.11.3
+
+# 打 Windows 桌面版（目录版 + 安装包）
+pyinstaller==6.22.3
+
+# 说明：
+# - inno setup 不是 pip 包，去 https://jrsoftware.org/isdl.php 装 6.x，
+#   build_installer.py 会自动找 ISCC.exe（也可用 --iscc / INNO_ISCC 指定）。
+# - keybert 是可选的增强分词依赖，未安装时关键词服务只报「未验证推理」，不影响主流程。

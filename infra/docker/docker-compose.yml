@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+    container_name: sciloop-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - SCILOOP_ENV=prod
+      - SCILOOP_DB_DSN=postgresql://postgres:postgres@db:5432/sciloop
+      - SCILOOP_REDIS_URL=redis://redis:6379/0
+      - SHUSHENG_API_KEY=b7ec3d4306efc6a88bb71ba1b1662ec61d49af7d608b8556af382a8d3247b79b
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - sciloop-network
+
+  db:
+    image: postgres:16-alpine
+    container_name: sciloop-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=sciloop
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sciloop-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: sciloop-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sciloop-network
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  sciloop-network:
+    driver: bridge

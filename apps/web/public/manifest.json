@@ -1,0 +1,16 @@
+{
+  "short_name": "SciAgent",
+  "name": "SciAgent - 科研多智能体协同平台",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#2563eb",
+  "background_color": "#f8fafc"
+}

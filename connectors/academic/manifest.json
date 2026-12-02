@@ -1,0 +1,28 @@
+{
+  "id": "pubmed-connector",
+  "name": "PubMed Academic Connector",
+  "version": "1.0.0",
+  "author": "SciAgent",
+  "entry": {
+    "type": "openapi",
+    "url": "/api/v1/tools/pubmed"
+  },
+  "permissions": [
+    {
+      "network:domains": [
+        "https://eutils.ncbi.nlm.nih.gov",
+        "https://www.ncbi.nlm.nih.gov"
+      ]
+    }
+  ],
+  "data_policy": {
+    "outbound": "metadata",
+    "regions": ["us", "cn"]
+  },
+  "risk_level": "low",
+  "rate_limit": {
+    "rps": 5,
+    "daily": 1000
+  },
+  "enabled": true
+}

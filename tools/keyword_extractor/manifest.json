@@ -1,0 +1,27 @@
+{
+  "id": "keyword-extractor",
+  "name": "Keyword Extraction Tool",
+  "version": "1.0.0",
+  "author": "SciAgent",
+  "entry": {
+    "type": "openapi",
+    "url": "/api/v1/tools/keyword-extract"
+  },
+  "permissions": [
+    "network:domains[]"
+  ],
+  "data_policy": {
+    "outbound": "none",
+    "regions": ["cn"]
+  },
+  "risk_level": "low",
+  "rate_limit": {
+    "rps": 10,
+    "daily": 1000
+  },
+  "data_policy": {
+    "outbound": "none",
+    "regions": ["cn"]
+  },
+  "enabled": true
+}
