@@ -343,3 +343,7 @@ curl -X POST http://127.0.0.1:8000/v1/academic/search \
 
 **版本**：v1.2（前端接通真实契约，全链路可跑）
 **更新**：2026-11-08
+
+## 开源许可
+
+SciAgent 项目代码采用 [MIT License](LICENSE)。第三方依赖适用各自的许可证，Windows 下载包附有第三方许可说明。
